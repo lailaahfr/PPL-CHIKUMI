@@ -44,7 +44,12 @@ Route::get('/', function () {
 
 // HALAMAN & PROSES AUTH (cuma bisa diakses tamu)
 Route::middleware('guest')->group(function () {
-    Route::get('/login', function () {
+    Route::get('/login', function (Request $request) {
+        $kembali = $request->query('kembali');
+        if (is_string($kembali) && str_starts_with($kembali, '/') && ! str_starts_with($kembali, '//')) {
+            $request->session()->put('url.intended', url($kembali));
+        }
+
         return view('auth.login');
     })->name('login');
 
@@ -63,6 +68,22 @@ Route::post('/logout', LogoutController::class)->middleware('auth')->name('logou
 // BERANDA PELANGGAN (bisa dilihat tanpa login)
 Route::get('/customer/dashboard', [DashboardController::class, 'page'])
     ->name('customer.dashboard');
+
+// HALAMAN PRODUK (bisa dilihat tanpa login; tambah ke keranjang tetap wajib login)
+Route::get('/customer/produk', function (Request $request) {
+    // Owner/kasir yang sudah login diarahkan ke dashboard masing-masing.
+    if ($request->user() && $request->user()->role !== 'customer') {
+        return redirect()->route('home');
+    }
+
+    $produk = Product::with(['sizes', 'variants'])
+        ->where('is_active', true)
+        ->when($request->integer('produk'), fn ($query, $id) => $query->whereKey($id))
+        ->orderBy('id')
+        ->first();
+
+    return view('customer.produk', ['produk' => $produk]);
+})->name('customer.produk');
 
 // AREA DENGAN HAK AKSES (placeholder berisi tombol logout sementara)
 Route::middleware('auth')->group(function () {
@@ -86,16 +107,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/kasir/api/pesanan-online/{pesanan}/selesai', [KasirOnlineOrderController::class, 'complete'])
         ->whereNumber('pesanan')->middleware('role:owner,cashier')->name('kasir.pesanan-online.selesai');
     Route::get('/customer/api/katalog', [CatalogController::class, 'index'])->name('customer.katalog');
-
-    Route::get('/customer/produk', function (Request $request) {
-        $produk = Product::with(['sizes', 'variants'])
-            ->where('is_active', true)
-            ->when($request->integer('produk'), fn ($query, $id) => $query->whereKey($id))
-            ->orderBy('id')
-            ->first();
-
-        return view('customer.produk', ['produk' => $produk]);
-    })->middleware('role:customer')->name('customer.produk');
 
     Route::get('/customer/keranjang', function () {
         return view('customer.keranjang');
@@ -217,105 +228,108 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// FRONTEND DEVELOPMENT (sementara, tanpa login)
-Route::get('/frontend/owner/dashboard', [OwnerDashboardController::class, 'page'])
-    ->name('frontend.owner');
-Route::get('/frontend/owner/api/dashboard', [OwnerDashboardController::class, 'summary']);
-Route::get('/frontend/owner/api/ketersediaan', [ProductController::class, 'availability']);
-Route::get('/frontend/owner/api/laporan/pendapatan', [ReportController::class, 'pendapatan']);
-Route::get('/frontend/owner/api/laporan/laba-rugi', [ReportController::class, 'labaRugi']);
-Route::get('/frontend/owner/api/transaksi', [LedgerController::class, 'index']);
-Route::get('/frontend/owner/api/pengeluaran', [ExpenseController::class, 'index']);
-Route::get('/frontend/owner/api/pengeluaran/kategori', [ExpenseController::class, 'categories']);
-Route::get('/frontend/customer/dashboard', [DashboardController::class, 'page'])
-    ->name('frontend.customer.dashboard');
-Route::get('/frontend/customer/api/katalog', [CatalogController::class, 'index'])
-    ->name('frontend.customer.katalog');
-Route::get('/frontend/customer/produk', function (Request $request) {
-    $produk = Product::with(['sizes', 'variants'])
-        ->where('is_active', true)
-        ->when($request->integer('produk'), fn ($query, $id) => $query->whereKey($id))
-        ->orderBy('id')
-        ->first();
-    return view('customer.produk', ['produk' => $produk]);
-})->name('frontend.customer.produk');
-Route::get('/frontend/customer/keranjang', function () {
-    return view('customer.keranjang');
-})->name('frontend.customer.keranjang');
+// FRONTEND DEVELOPMENT (hanya aktif di laptop: APP_ENV=local).
+// Di hosting (APP_ENV=production) semua route /frontend/* mati -> 404.
+if (app()->environment('local')) {
+    Route::get('/frontend/owner/dashboard', [OwnerDashboardController::class, 'page'])
+        ->name('frontend.owner');
+    Route::get('/frontend/owner/api/dashboard', [OwnerDashboardController::class, 'summary']);
+    Route::get('/frontend/owner/api/ketersediaan', [ProductController::class, 'availability']);
+    Route::get('/frontend/owner/api/laporan/pendapatan', [ReportController::class, 'pendapatan']);
+    Route::get('/frontend/owner/api/laporan/laba-rugi', [ReportController::class, 'labaRugi']);
+    Route::get('/frontend/owner/api/transaksi', [LedgerController::class, 'index']);
+    Route::get('/frontend/owner/api/pengeluaran', [ExpenseController::class, 'index']);
+    Route::get('/frontend/owner/api/pengeluaran/kategori', [ExpenseController::class, 'categories']);
+    Route::get('/frontend/customer/dashboard', [DashboardController::class, 'page'])
+        ->name('frontend.customer.dashboard');
+    Route::get('/frontend/customer/api/katalog', [CatalogController::class, 'index'])
+        ->name('frontend.customer.katalog');
+    Route::get('/frontend/customer/produk', function (Request $request) {
+        $produk = Product::with(['sizes', 'variants'])
+            ->where('is_active', true)
+            ->when($request->integer('produk'), fn ($query, $id) => $query->whereKey($id))
+            ->orderBy('id')
+            ->first();
+        return view('customer.produk', ['produk' => $produk]);
+    })->name('frontend.customer.produk');
+    Route::get('/frontend/customer/keranjang', function () {
+        return view('customer.keranjang');
+    })->name('frontend.customer.keranjang');
 
-Route::get('/frontend/kasir/dashboard', [KasirDashboardController::class, 'page'])
-    ->name('frontend.kasir.dashboard');
+    Route::get('/frontend/kasir/dashboard', [KasirDashboardController::class, 'page'])
+        ->name('frontend.kasir.dashboard');
 
-Route::get('/frontend/kasir/riwayat', function () {
-    return view('kasir.riwayat');
-})->name('frontend.kasir.riwayat');
-Route::get('/frontend/kasir/api/riwayat', [KasirHistoryController::class, 'index']);
-Route::get('/frontend/kasir/api/pesanan-online', [KasirOnlineOrderController::class, 'index']);
-Route::patch('/frontend/kasir/api/pesanan-online/{pesanan}/siap', [KasirOnlineOrderController::class, 'ready'])->whereNumber('pesanan');
-Route::patch('/frontend/kasir/api/pesanan-online/{pesanan}/selesai', [KasirOnlineOrderController::class, 'complete'])->whereNumber('pesanan');
+    Route::get('/frontend/kasir/riwayat', function () {
+        return view('kasir.riwayat');
+    })->name('frontend.kasir.riwayat');
+    Route::get('/frontend/kasir/api/riwayat', [KasirHistoryController::class, 'index']);
+    Route::get('/frontend/kasir/api/pesanan-online', [KasirOnlineOrderController::class, 'index']);
+    Route::patch('/frontend/kasir/api/pesanan-online/{pesanan}/siap', [KasirOnlineOrderController::class, 'ready'])->whereNumber('pesanan');
+    Route::patch('/frontend/kasir/api/pesanan-online/{pesanan}/selesai', [KasirOnlineOrderController::class, 'complete'])->whereNumber('pesanan');
 
-Route::get('/frontend/customer/checkout', function () {
-    return view('customer.checkout');
-})->name('frontend.customer.checkout');
+    Route::get('/frontend/customer/checkout', function () {
+        return view('customer.checkout');
+    })->name('frontend.customer.checkout');
 
-Route::get('/frontend/customer/alamat', function () {
-    return view('customer.alamat');
-})->name('frontend.customer.alamat');
+    Route::get('/frontend/customer/alamat', function () {
+        return view('customer.alamat');
+    })->name('frontend.customer.alamat');
 
-Route::get('/frontend/customer/pembayaran', function () {
-    return view('customer.pembayaran');
-})->name('frontend.customer.pembayaran');
+    Route::get('/frontend/customer/pembayaran', function () {
+        return view('customer.pembayaran');
+    })->name('frontend.customer.pembayaran');
 
-Route::get('/frontend/kasir/pesanan-online', function () {
-    return view('kasir.pesanan-online');
-})->name('frontend.kasir.pesanan-online');
+    Route::get('/frontend/kasir/pesanan-online', function () {
+        return view('kasir.pesanan-online');
+    })->name('frontend.kasir.pesanan-online');
 
-Route::get('/frontend/customer/pesanan', function () {
-    return view('customer.pesanan');
-})->name('frontend.customer.pesanan');
+    Route::get('/frontend/customer/pesanan', function () {
+        return view('customer.pesanan');
+    })->name('frontend.customer.pesanan');
 
-Route::get('/frontend/customer/pesanan/detail', function () {
-    return view('customer.pesanan-detail');
-})->name('frontend.customer.pesanan.detail');
+    Route::get('/frontend/customer/pesanan/detail', function () {
+        return view('customer.pesanan-detail');
+    })->name('frontend.customer.pesanan.detail');
 
-Route::get('/frontend/owner/transaksi', function () {
-    return view('owner.transaksi');
-})->name('frontend.owner.transaksi');
+    Route::get('/frontend/owner/transaksi', function () {
+        return view('owner.transaksi');
+    })->name('frontend.owner.transaksi');
 
-Route::get('/frontend/owner/laporan', function () {
-    return view('owner.laporan');
-})->name('frontend.owner.laporan');
-Route::get('/frontend/owner/laporan/cetak', [ReportController::class, 'cetak'])->name('frontend.owner.laporan.cetak');
-Route::get('/frontend/owner/api/laporan/export', [ReportController::class, 'exportPendapatan']);
-Route::get('/frontend/owner/api/transaksi/export', [LedgerController::class, 'export']);
+    Route::get('/frontend/owner/laporan', function () {
+        return view('owner.laporan');
+    })->name('frontend.owner.laporan');
+    Route::get('/frontend/owner/laporan/cetak', [ReportController::class, 'cetak'])->name('frontend.owner.laporan.cetak');
+    Route::get('/frontend/owner/api/laporan/export', [ReportController::class, 'exportPendapatan']);
+    Route::get('/frontend/owner/api/transaksi/export', [LedgerController::class, 'export']);
 
-// API dev kasir (tanpa login; kirim header `X-Dev-Kasir: <id kasir/owner>`)
-Route::post('/frontend/kasir/api/transaksi', [KasirTransactionController::class, 'store']);
+    // API dev kasir (tanpa login; kirim header `X-Dev-Kasir: <id kasir/owner>`)
+    Route::post('/frontend/kasir/api/transaksi', [KasirTransactionController::class, 'store']);
 
-// API dev pelanggan (tanpa login; kirim header `X-Dev-Customer: <id pelanggan>` untuk data milik pelanggan tsb)
-Route::prefix('frontend/customer/api')->group(function () {
-    Route::get('produk/{produk}', [CustomerProductController::class, 'show'])->whereNumber('produk');
-    Route::get('produk/{produk}/harga', [CustomerProductController::class, 'price'])->whereNumber('produk');
-    Route::get('keranjang', [CartController::class, 'index']);
-    Route::post('keranjang', [CartController::class, 'store']);
-    Route::put('keranjang/{keranjang}', [CartController::class, 'update'])->whereNumber('keranjang');
-    Route::delete('keranjang/{keranjang}', [CartController::class, 'destroy'])->whereNumber('keranjang');
-    Route::get('metode-penerimaan', [DeliveryMethodController::class, 'index']);
-    Route::get('ongkir', [ShippingCostController::class, 'quote']);
-    Route::get('kota', [ShippingCostController::class, 'cities']);
-    Route::get('pesanan', [OrderController::class, 'index']);
-    Route::post('pesanan/checkout', [OrderController::class, 'checkout']);
-    Route::get('pesanan/{pesanan}', [OrderController::class, 'show'])->whereNumber('pesanan');
-    Route::patch('pesanan/{pesanan}/batal', [OrderController::class, 'cancel'])->whereNumber('pesanan');
-    Route::get('pesanan/{pesanan}/pembayaran', [PaymentController::class, 'show'])->whereNumber('pesanan');
-    Route::post('pesanan/{pesanan}/bayar', [PaymentController::class, 'charge'])->whereNumber('pesanan');
-    Route::get('pesanan/{pesanan}/status-pembayaran', [PaymentController::class, 'status'])->whereNumber('pesanan');
-    Route::get('pesanan/{pesanan}/qr', [PaymentController::class, 'qr'])->whereNumber('pesanan');
-    Route::get('alamat', [AddressController::class, 'index']);
-    Route::post('alamat', [AddressController::class, 'store']);
-    Route::put('alamat/{alamat}', [AddressController::class, 'update'])->whereNumber('alamat');
-    Route::delete('alamat/{alamat}', [AddressController::class, 'destroy'])->whereNumber('alamat');
-});
+    // API dev pelanggan (tanpa login; kirim header `X-Dev-Customer: <id pelanggan>` untuk data milik pelanggan tsb)
+    Route::prefix('frontend/customer/api')->group(function () {
+        Route::get('produk/{produk}', [CustomerProductController::class, 'show'])->whereNumber('produk');
+        Route::get('produk/{produk}/harga', [CustomerProductController::class, 'price'])->whereNumber('produk');
+        Route::get('keranjang', [CartController::class, 'index']);
+        Route::post('keranjang', [CartController::class, 'store']);
+        Route::put('keranjang/{keranjang}', [CartController::class, 'update'])->whereNumber('keranjang');
+        Route::delete('keranjang/{keranjang}', [CartController::class, 'destroy'])->whereNumber('keranjang');
+        Route::get('metode-penerimaan', [DeliveryMethodController::class, 'index']);
+        Route::get('ongkir', [ShippingCostController::class, 'quote']);
+        Route::get('kota', [ShippingCostController::class, 'cities']);
+        Route::get('pesanan', [OrderController::class, 'index']);
+        Route::post('pesanan/checkout', [OrderController::class, 'checkout']);
+        Route::get('pesanan/{pesanan}', [OrderController::class, 'show'])->whereNumber('pesanan');
+        Route::patch('pesanan/{pesanan}/batal', [OrderController::class, 'cancel'])->whereNumber('pesanan');
+        Route::get('pesanan/{pesanan}/pembayaran', [PaymentController::class, 'show'])->whereNumber('pesanan');
+        Route::post('pesanan/{pesanan}/bayar', [PaymentController::class, 'charge'])->whereNumber('pesanan');
+        Route::get('pesanan/{pesanan}/status-pembayaran', [PaymentController::class, 'status'])->whereNumber('pesanan');
+        Route::get('pesanan/{pesanan}/qr', [PaymentController::class, 'qr'])->whereNumber('pesanan');
+        Route::get('alamat', [AddressController::class, 'index']);
+        Route::post('alamat', [AddressController::class, 'store']);
+        Route::put('alamat/{alamat}', [AddressController::class, 'update'])->whereNumber('alamat');
+        Route::delete('alamat/{alamat}', [AddressController::class, 'destroy'])->whereNumber('alamat');
+    });
+}
 
 // CALLBACK DUITKU (tanpa login; keaslian dicek lewat signature HMAC)
 Route::post('/payment/callback', [PaymentController::class, 'callback'])->name('payment.callback');

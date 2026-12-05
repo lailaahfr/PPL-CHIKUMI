@@ -347,6 +347,7 @@
         const btnProfil = document.getElementById('btnProfil');
         const menuProfil = document.getElementById('menuProfil');
 
+        if (btnProfil && menuProfil) {
         function aturMenuProfil(buka) {
             menuProfil.classList.toggle('hidden', !buka);
             btnProfil.setAttribute('aria-expanded', buka);
@@ -364,7 +365,7 @@
 
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') aturMenuProfil(false);
-        });
+        })};
     </script>
 </body>
 

@@ -18,7 +18,7 @@
     @vite(['resources/css/app.css'])
 </head>
 
-<body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+<body class="min-h-screen overflow-x-hidden bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
 
     <main class="group mx-auto flex max-w-md flex-col gap-4 px-5 pb-[106px] pt-4 sm:max-w-xl md:max-w-3xl md:px-8">
 
@@ -36,7 +36,7 @@
         </header>
 
         <!-- FILTER STATUS -->
-        <div class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0">
+        <div class="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
             <label class="shrink-0 cursor-pointer rounded-full border-[1.5px] border-[#EDE6DF] bg-white px-5 py-2.5 text-sm font-medium transition has-checked:border-[#FF8000] has-checked:bg-[#FF8000] has-checked:text-white">
                 <input type="radio" name="status" id="status-semua" value="semua" class="sr-only" checked>Semua
             </label>
@@ -123,9 +123,9 @@
             return `
                 <article data-pesanan="${esc(pesanan.nomor)}" data-status="${esc(pesanan.status)}"
                     class="flex flex-col gap-2.5 rounded-[20px] border-[1.5px] ${gaya.border} bg-white p-4">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[15px] font-bold">#${esc(pesanan.nomor)}</p>
-                        <span class="inline-flex items-center gap-1.5 rounded-full ${gaya.badge} px-2.5 py-1 text-[11px] font-semibold">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="min-w-0 truncate text-[15px] font-bold">#${esc(pesanan.nomor)}</p>
+                        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full ${gaya.badge} px-2.5 py-1 text-[11px] font-semibold">
                             <span class="h-1.5 w-1.5 rounded-full ${gaya.dot}"></span>${esc(label)}
                         </span>
                     </div>

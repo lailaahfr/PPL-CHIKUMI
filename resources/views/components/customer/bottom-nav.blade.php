@@ -4,7 +4,7 @@
 
 <!-- BOTTOM NAV PELANGGAN -->
 <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-[#EDE6DF] bg-white lg:hidden">
-    <div class="mx-auto grid h-[82px] max-w-md grid-cols-3 px-4 sm:max-w-xl md:max-w-3xl">
+    <div class="mx-auto grid h-[82px] max-w-md grid-cols-3 px-5 sm:max-w-xl md:max-w-3xl md:px-8">
 
         <!-- Beranda -->
         <a href="{{ route('customer.dashboard') }}"

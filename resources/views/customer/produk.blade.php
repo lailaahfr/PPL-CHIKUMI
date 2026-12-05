@@ -1,7 +1,9 @@
 @php
-    $apiBase = auth()->check() ? '/customer/api' : '/frontend/customer/api';
-    $pageBase = auth()->check() ? '/customer' : '/frontend/customer';
-    $devCustomerId = auth()->check() ? null : 3;
+    $modeDev = request()->is('frontend/*');
+    $apiBase = $modeDev ? '/frontend/customer/api' : '/customer/api';
+    $pageBase = $modeDev ? '/frontend/customer' : '/customer';
+    $devCustomerId = $modeDev ? 3 : null;
+    $sudahLogin = auth()->check();
     $rupiah = fn ($angka) => 'Rp ' . number_format((float) $angka, 0, ',', '.');
 
     $sizes = $produk?->sizes ?? collect();
@@ -207,6 +209,7 @@
         <script>
             const API_BASE = @json($apiBase);
             const DEV_CUSTOMER = @json($devCustomerId);
+            const SUDAH_LOGIN = @json($sudahLogin);
             const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
             const form = document.getElementById('formProduk');
@@ -250,6 +253,16 @@
 
             form.addEventListener('submit', async event => {
                 event.preventDefault();
+
+                // Tamu boleh melihat produk, tapi harus login sebelum menambah ke keranjang.
+                if (!SUDAH_LOGIN && !DEV_CUSTOMER) {
+                    notif('Masuk dulu untuk menambahkan ke keranjang.');
+                    const kembali = location.pathname + location.search;
+                    setTimeout(() => {
+                        location.href = '/login?kembali=' + encodeURIComponent(kembali);
+                    }, 900);
+                    return;
+                }
 
                 const ukuran = sizeTerpilih();
                 if (!ukuran) {

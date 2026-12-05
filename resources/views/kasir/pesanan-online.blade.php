@@ -21,8 +21,7 @@
     <!-- TOPBAR KASIR -->
     <header class="sticky top-0 z-30 flex h-[76px] items-center gap-6 border-b border-[#EDE6DF] bg-white px-7">
         <div class="shrink-0">
-            <h1 class="text-[32px] font-extrabold italic leading-tight text-[#FF8000]">Chikumi</h1>
-            <p class="text-[10px] font-semibold tracking-wide">JAPANESE SNACK</p>
+            <img src="{{ asset('images/logo-orange.png') }}" alt="Ilustrasi Chikumi" class="h [200px] w-[220px]">
         </div>
         <nav class="flex items-center gap-1 rounded-xl bg-[#F7F3EF] p-1">
             <a href="/kasir/dashboard" class="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-[#6B645D] transition hover:text-[#FF8000]">
