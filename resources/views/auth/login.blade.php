@@ -16,7 +16,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F5] font-poppins">
-    <div class="grid min-h-screen w-full grid-cols-1 lg:grid-cols-2">
+    <div class="grid min-h-screen w-full grid-cols-1 lg:h-screen lg:grid-cols-2 lg:overflow-hidden">
 
         <!-- BAGIAN KIRI / BRANDING -->
         <section
@@ -47,11 +47,11 @@
 
 
         <!-- BAGIAN KANAN / FORM LOGIN -->
-        <section
-            class="bg-[#FFF3E6] flex flex-col items-center justify-center px-5 py-8 sm:px-10 sm:py-12 lg:px-14 shadow-lg">
+         <section
+            class="bg-[#FFF3E6] flex flex-col items-center px-5 py-8 sm:px-10 sm:py-12 lg:h-screen lg:overflow-y-auto lg:px-14 shadow-lg">
 
-            <div class="bg-white p-5 rounded-2xl w-full max-w-2xl">
-
+            <div class="bg-white p-5 rounded-2xl w-full max-w-2xl my-auto">
+            
                 <div class="mb-7">
                     <h2 class="text-2xl font-bold text-neutral-800 sm:text-3xl">
                         Masuk ke Akun

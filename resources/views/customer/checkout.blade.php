@@ -259,9 +259,10 @@
                 const opsi = metode[label.dataset.metode];
                 if (!opsi) return;
 
-                label.querySelector('[data-peran="label"]').textContent = opsi.label;
                 label.querySelector('[data-peran="ket"]').textContent = opsi.butuh_alamat
-                    ? `Diantar kurir · ongkir ${rupiah(opsi.ongkir)}`
+                    ? (ongkirDinamis !== null
+                        ? `Diantar kurir · ongkir ${rupiah(ongkirDinamis)}`
+                        : 'Diantar kurir · ongkir sesuai area')
                     : 'Ambil di gerai Pecinan · gratis';
             });
         }
@@ -322,7 +323,7 @@
                     }),
                 });
 
-                alert(`Pesanan ${hasil.data.nomor} berhasil dibuat. Total ${rupiah(hasil.data.total)}.`);
+                // alert(`Pesanan ${hasil.data.nomor} berhasil dibuat. Total ${rupiah(hasil.data.total)}.`);
                 location.href = PAGE_BASE + '/pembayaran?pesanan=' + hasil.data.id;
             } catch (error) {
                 alert(error.message);

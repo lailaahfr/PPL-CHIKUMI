@@ -53,9 +53,9 @@ class DashboardController extends Controller
             ->values();
 
         $labels = [
-            'filling' => ['judul' => 'Filling', 'aturan' => 'pilih 1'],
-            'dipping_sauce' => ['judul' => 'Dip Sauce', 'aturan' => 'pilih 1'],
-            'seasoning' => ['judul' => 'Seasoning', 'aturan' => 'boleh lebih dari 1'],
+            'filling' => ['judul' => 'Creamy Filling', 'aturan' => 'wajib pilih 1'],
+            'dipping_sauce' => ['judul' => 'Dip Sauce', 'aturan' => 'pilih 1, tanpa seasoning'],
+            'seasoning' => ['judul' => 'Seasoning', 'aturan' => 'boleh lebih dari 1, tanpa dip sauce'],
         ];
         $rasa = collect($labels)
             ->map(function (array $meta, string $type) use ($produk) {

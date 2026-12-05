@@ -24,8 +24,15 @@
 
         <!-- APP BAR -->
         <header class="flex items-center gap-3 py-1.5">
+            <a href="{{ $pageBase }}/dashboard" aria-label="Kembali"
+                class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#EDE6DF] bg-white">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="h-5 w-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                </svg>
+            </a>
             <h1 class="text-[22px] font-bold">Pesanan Saya</h1>
-            <span class="ml-auto grid h-10 w-10 place-items-center rounded-full bg-[#FF8000] text-base font-bold text-white">B</span>
+            <span class="ml-auto grid h-10 w-10 place-items-center rounded-full bg-[#FF8000] text-base font-bold text-white">{{ strtoupper(mb_substr(auth()->user()->name ?? 'P', 0, 1)) }}</span>
         </header>
 
         <!-- FILTER STATUS -->

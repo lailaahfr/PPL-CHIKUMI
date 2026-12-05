@@ -254,7 +254,8 @@
         const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
         const el = id => document.getElementById(id);
         const LABEL = {filling: 'Creamy Filling', dipping_sauce: 'Dip Sauce', seasoning: 'Seasoning'};
-        const ATURAN = {filling: 'wajib pilih 1', dipping_sauce: 'pilih 1', seasoning: 'boleh lebih dari 1'};
+        // const ATURAN = {filling: 'wajib pilih 1', dipping_sauce: 'pilih 1', seasoning: 'boleh lebih dari 1'};
+        const ATURAN = {filling: 'wajib pilih 1', dipping_sauce: 'pilih 1, tanpa seasoning', seasoning: 'boleh lebih dari 1, tanpa dip sauce'};
 
         let produkAktif = null;
         let ukuranAktif = null;
@@ -302,6 +303,13 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+        el('bagianVarian').addEventListener('change', e => {
+            const t = e.target;
+            if (!t.checked || !['dipping_sauce', 'seasoning'].includes(t.dataset.type)) return;
+            const lawan = t.dataset.type === 'dipping_sauce' ? 'seasoning' : 'dipping_sauce';
+            document.querySelectorAll(`#bagianVarian input[data-type="${lawan}"]`).forEach(i => i.checked = false);
+            perbaruiHargaVarian();
+        });
 
         function pilihan() {
             return [...document.querySelectorAll('#bagianVarian input:checked')].map(input => ({
@@ -333,6 +341,10 @@
             const butuhFilling = produkAktif.varian.some(g => g.type === 'filling' && g.pilihan.some(v => v.tersedia));
             if (butuhFilling && !varian.some(v => v.type === 'filling')) {
                 alert('Pilih filling dulu.');
+                return;
+            }
+            if (varian.some(v => v.type === 'dipping_sauce') && varian.some(v => v.type === 'seasoning')) {
+                alert('Pilih dipping sauce atau seasoning, tidak boleh keduanya.');
                 return;
             }
             const key = ukuranAktif.id + '|' + varian.map(v => v.id).sort((a, b) => a - b).join(',');

@@ -343,7 +343,6 @@
                     body: JSON.stringify(body),
                 });
                 alamatId = hasil.data.id;
-                alert('Alamat disimpan.');
                 location.href = location.hash === '#dari-checkout'
                     ? PAGE_BASE + '/checkout'
                     : PAGE_BASE + '/dashboard';

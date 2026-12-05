@@ -16,7 +16,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F5] font-poppins">
-    <div class="grid min-h-screen w-full grid-cols-1 lg:grid-cols-2">
+    <div class="grid min-h-screen w-full grid-cols-1 lg:h-screen lg:grid-cols-2 lg:overflow-hidden">
 
         <!-- BAGIAN KIRI / BRANDING -->
         <section class="relative flex min-h-[240px] flex-col justify-center overflow-hidden bg-[#FF8000] px-6 py-10 sm:px-10 sm:py-12 lg:min-h-full lg:px-14">
@@ -45,10 +45,9 @@
         </section>
 
         <!-- BAGIAN KANAN / FORM REGISTER -->
-        <section class="flex flex-col items-center justify-center bg-[#FFF3E6] px-5 py-8 sm:px-10 sm:py-12 lg:px-14">
-
+        <section class="flex flex-col items-center bg-[#FFF3E6] px-5 py-8 sm:px-10 sm:py-12 lg:h-screen lg:overflow-y-auto lg:px-14">
             <!-- CARD REGISTER -->
-            <div class="bg-white p-5 rounded-2xl w-full max-w-2xl">
+            <div class="bg-white p-5 rounded-2xl w-full max-w-2xl my-auto">
 
                 <!-- KEMBALI KE LOGIN -->
                 <a href="/login"

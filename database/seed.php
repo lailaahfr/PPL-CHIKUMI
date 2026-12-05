@@ -29,7 +29,7 @@ try {
     $catId = $pdo->lastInsertId();
 
     // 3. Seed Produk
-    $stmtProd = $pdo->prepare("INSERT INTO products (category_id, name, description, image_url, is_active) VALUES (?, 'Chikumi Original Box', 'Ayam crispy lezat khas Chikumi', 'chikumi.jpg', 1);");
+    $stmtProd = $pdo->prepare("INSERT INTO products (category_id, name, description, image_url, is_active) VALUES (?, 'Chikumi', 'Ayam crispy lezat khas Chikumi', 'chikumi.jpg', 1);");
     $stmtProd->execute([$catId]);
     $productId = $pdo->lastInsertId();
 

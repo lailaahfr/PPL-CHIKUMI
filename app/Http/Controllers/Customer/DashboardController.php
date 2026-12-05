@@ -36,9 +36,9 @@ class DashboardController extends Controller
         $variants = $products->flatMap(fn (Product $product) => $product->variants);
 
         $labels = [
-            'filling' => ['judul' => 'Filling', 'aturan' => 'pilih 1'],
-            'dipping_sauce' => ['judul' => 'Dip Sauce', 'aturan' => 'pilih 1'],
-            'seasoning' => ['judul' => 'Seasoning', 'aturan' => 'boleh lebih dari 1'],
+            'filling' => ['judul' => 'Creamy Filling', 'aturan' => 'wajib pilih 1'],
+            'dipping_sauce' => ['judul' => 'Dip Sauce', 'aturan' => 'pilih 1, tanpa seasoning'],
+            'seasoning' => ['judul' => 'Seasoning', 'aturan' => 'boleh lebih dari 1, tanpa dip sauce'],
         ];
 
         $rasa = collect($labels)

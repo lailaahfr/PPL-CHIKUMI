@@ -20,15 +20,11 @@ class PriceCalculator
     {
         $ids = array_values(array_unique(array_map('intval', $variantIds)));
 
-        if ($ids === []) {
-            return collect();
-        }
-
-        $variants = Variant::whereIn('id', $ids)->get();
-
         $fail = function (string $message): never {
             throw ValidationException::withMessages(['variant_ids' => $message]);
         };
+
+        $variants = $ids === [] ? collect() : Variant::whereIn('id', $ids)->get();
 
         if ($variants->count() !== count($ids)) {
             $fail('Ada varian yang tidak ditemukan.');
@@ -42,10 +38,27 @@ class PriceCalculator
             $fail('Ada varian yang sedang tidak tersedia.');
         }
 
-        $limited = $variants->filter(fn (Variant $variant) => in_array($variant->type, self::ONE_PER_TYPE, true));
+        $jumlah = $variants->countBy('type');
+        $filling = $jumlah['filling'] ?? 0;
+        $dip = $jumlah['dipping_sauce'] ?? 0;
+        $seasoning = $jumlah['seasoning'] ?? 0;
 
-        if ($limited->pluck('type')->unique()->count() !== $limited->count()) {
-            $fail('Pilih maksimal satu varian untuk tipe filling atau dipping sauce.');
+        // Creamy filling wajib tepat satu (bila produk punya filling yang tersedia).
+        $punyaFilling = Variant::where('product_id', $productId)
+            ->where('type', 'filling')
+            ->where('is_available', true)
+            ->exists();
+
+        if ($filling > 1 || ($punyaFilling && $filling === 0)) {
+            $fail('Creamy filling wajib dipilih satu.');
+        }
+
+        if ($dip > 1) {
+            $fail('Dipping sauce hanya boleh dipilih satu.');
+        }
+
+        if ($dip > 0 && $seasoning > 0) {
+            $fail('Pilih dipping sauce atau seasoning, tidak boleh keduanya.');
         }
 
         return $variants->values();

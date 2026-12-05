@@ -13,8 +13,8 @@
 
     $variantGroups = [
         'filling' => ['label' => 'Creamy Filling', 'rule' => 'wajib pilih 1'],
-        'dipping_sauce' => ['label' => 'Dip Sauce', 'rule' => 'pilih 1'],
-        'seasoning' => ['label' => 'Seasoning', 'rule' => 'boleh lebih dari 1'],
+        'dipping_sauce' => ['label' => 'Dip Sauce', 'rule' => 'pilih 1, tanpa seasoning'],
+        'seasoning' => ['label' => 'Seasoning', 'rule' => 'boleh lebih dari 1, tanpa dip sauce'],
     ];
 
     $gambar = $produk?->image_url && file_exists(public_path($produk->image_url))
@@ -53,7 +53,7 @@
                     </svg>
                 </a>
 
-                <h1 class="flex-1 text-lg font-bold">Atur {{ $produk?->name ?? 'Chikumi' }}</h1>
+                <h1 class="flex-1 text-lg font-bold">Pilih Menu {{ $produk?->name ?? 'Chikumi' }}</h1>
 
                 <a href="{{ $pageBase }}/keranjang" aria-label="Keranjang"
                     class="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#EDE6DF] bg-white">
@@ -232,9 +232,13 @@
                 ].filter(Boolean).join(' · ');
             }
 
-            document.querySelectorAll('input[name="ukuran"], [data-variant-id], #jumlah').forEach(input => {
-                input.addEventListener('input', perbaruiHarga);
-                input.addEventListener('change', perbaruiHarga);
+            document.querySelectorAll('input[name="dipping_sauce"], input[name="seasoning[]"]').forEach(input => {
+                input.addEventListener('change', () => {
+                    if (!input.checked) return;
+                    const lawan = input.name === 'dipping_sauce' ? 'input[name="seasoning[]"]' : 'input[name="dipping_sauce"]';
+                    document.querySelectorAll(lawan).forEach(el => el.checked = false);
+                    perbaruiHarga();
+                });
             });
 
             form.addEventListener('submit', async event => {
@@ -248,7 +252,12 @@
 
                 const filling = document.querySelector('input[name="filling"]');
                 if (filling && !document.querySelector('input[name="filling"]:checked')) {
-                    alert('Pilih filling dulu.');
+                    alert('Creamy filling wajib dipilih satu.');
+                    return;
+                }
+                if (document.querySelector('input[name="dipping_sauce"]:checked')
+                    && document.querySelector('input[name="seasoning[]"]:checked')) {
+                    alert('Pilih dipping sauce atau seasoning, tidak boleh keduanya.');
                     return;
                 }
 
@@ -279,7 +288,7 @@
                         throw new Error(hasil.message || 'Gagal menambah ke keranjang.');
                     }
 
-                    alert(hasil.message || 'Berhasil menambah ke keranjang.');
+                    // alert(hasil.message || 'Berhasil menambah ke keranjang.');
                 } catch (error) {
                     alert(error.message);
                 } finally {
