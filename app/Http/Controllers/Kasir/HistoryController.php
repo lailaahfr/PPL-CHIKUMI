@@ -77,7 +77,7 @@ class HistoryController extends Controller
             'pelanggan' => $transaction->customer_name ?: 'Umum',
             'kasir' => $transaction->cashier?->name,
             'metode' => $transaction->payment_method,
-            'metode_label' => $transaction->payment_method === 'cash' ? 'Tunai' : 'Non-tunai',
+            'metode_label' => $transaction->payment_method === 'cash' ? 'Tunai' : 'QRIS',
             'total' => (float) $transaction->total_amount,
             'dibayar' => (float) $transaction->amount_paid,
             'kembalian' => (float) $transaction->change_amount,
@@ -136,7 +136,7 @@ class HistoryController extends Controller
             'qris' => 'QRIS',
             'va' => 'VA',
             'cash' => 'Tunai',
-            'non_cash' => 'Non-tunai',
+            'non_cash' => 'QRIS',
             default => '-',
         };
     }

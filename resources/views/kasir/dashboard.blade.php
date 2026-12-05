@@ -24,11 +24,11 @@
     </style>
 </head>
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
     <!-- TOPBAR KASIR -->
     <header class="sticky top-0 z-30 flex h-[76px] items-center gap-6 border-b border-[#EDE6DF] bg-white px-7">
         <div class="shrink-0">
-            <h1 class="text-[32px] font-extrabold italic leading-tight text-[#FF8000]">Chikumi</h1>
-            <p class="text-[10px] font-semibold tracking-wide">JAPANESE SNACK</p>
+            <img src="{{ asset('images/logo-orange.png') }}" alt="Ilustrasi Chikumi" class="h [200px] w-[220px]">
         </div>
         <!-- MENU KASIR -->
         <nav class="flex items-center gap-1 rounded-xl bg-[#F7F3EF] p-1">
@@ -215,7 +215,7 @@
                         <select id="metodeBayar"
                             class="w-full rounded-xl border border-[#EDE6DF] bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-[#FF8000]">
                             <option value="cash">Tunai</option>
-                            <option value="non_cash">Non-tunai</option>
+                            <option value="non_cash">QRIS</option>
                         </select>
                     </label>
                     <label class="block">
@@ -254,7 +254,6 @@
         const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
         const el = id => document.getElementById(id);
         const LABEL = {filling: 'Creamy Filling', dipping_sauce: 'Dip Sauce', seasoning: 'Seasoning'};
-        // const ATURAN = {filling: 'wajib pilih 1', dipping_sauce: 'pilih 1', seasoning: 'boleh lebih dari 1'};
         const ATURAN = {filling: 'wajib pilih 1', dipping_sauce: 'pilih 1, tanpa seasoning', seasoning: 'boleh lebih dari 1, tanpa dip sauce'};
 
         let produkAktif = null;
@@ -340,24 +339,24 @@
             const varian = pilihan();
             const butuhFilling = produkAktif.varian.some(g => g.type === 'filling' && g.pilihan.some(v => v.tersedia));
             if (butuhFilling && !varian.some(v => v.type === 'filling')) {
-                alert('Pilih filling dulu.');
+                notif('Creamy filling wajib dipilih satu.');
                 return;
             }
             if (varian.some(v => v.type === 'dipping_sauce') && varian.some(v => v.type === 'seasoning')) {
-                alert('Pilih dipping sauce atau seasoning, tidak boleh keduanya.');
+                notif('Pilih dipping sauce atau seasoning, tidak boleh keduanya.');
                 return;
             }
             const key = ukuranAktif.id + '|' + varian.map(v => v.id).sort((a, b) => a - b).join(',');
             const ada = keranjang.find(k => k.key === key);
             if (ada) {
                 if (ada.qty + qty > ukuranAktif.stok) {
-                    alert(`Stok tersisa ${ukuranAktif.stok}.`);
+                    notif(`Stok tersisa ${ukuranAktif.stok}.`);
                     return;
                 }
                 ada.qty += qty;
             } else {
                 if (qty > ukuranAktif.stok) {
-                    alert(`Stok tersisa ${ukuranAktif.stok}.`);
+                    notif(`Stok tersisa ${ukuranAktif.stok}.`);
                     return;
                 }
                 keranjang.push({
@@ -432,7 +431,7 @@
             el('kembalian').textContent = bayar ? 'Kembalian: ' + rp(Math.max(0, bayar - total)) : '';
         }
 
-        const LABEL_METODE = {cash: 'Tunai', non_cash: 'Non-tunai'};
+        const LABEL_METODE = {cash: 'Tunai', non_cash: 'QRIS'};
         const angka = nilai => Number(String(nilai ?? '').replace(/\D/g, '') || 0);
         const formatAngka = nilai => new Intl.NumberFormat('id-ID').format(angka(nilai));
 
@@ -494,7 +493,7 @@
 
         function bukaPembayaran() {
             if (!keranjang.length) {
-                alert('Pesanan masih kosong.');
+                notif('Pesanan masih kosong.');
                 return;
             }
             const total = totalKeranjang();
@@ -512,7 +511,7 @@
                 total, jumlah
             );
             el('qrisTotal').textContent = rp(total);
-            el('transferTotal').textContent = rp(total);
+            document.querySelectorAll('[data-cek-qris]').forEach(cek => cek.checked = false);
             document.querySelectorAll('[data-total-text]').forEach(node => node.textContent = rp(total));
 
             const metode = el('metodeBayar').value;
@@ -533,7 +532,7 @@
 
         async function prosesPembayaran() {
             if (!keranjang.length) {
-                alert('Pesanan masih kosong.');
+                notif('Pesanan masih kosong.');
                 return;
             }
 
@@ -541,8 +540,13 @@
             const metode = metodeBayar();
             const dibayar = metode === 'non_cash' ? total : angka(el('uangDiterima').value);
 
+            if (metode === 'non_cash' && [...document.querySelectorAll('[data-cek-qris]')].some(cek => !cek.checked)) {
+                notif('Centang semua pengecekan QRIS dulu sebelum konfirmasi.');
+                return;
+            }
+           
             if (dibayar < total) {
-                alert('Uang dibayar kurang dari total.');
+                notif('Uang dibayar kurang dari total.');
                 return;
             }
 
@@ -582,7 +586,7 @@
                 renderKeranjang();
                 location.hash = '#pembayaran-berhasil';
             } catch (error) {
-                alert(error.message);
+                notif(error.message, 'gagal');
             } finally {
                 el('btnBayar').disabled = false;
             }
@@ -642,7 +646,7 @@
 
         function cetakStruk() {
             if (!transaksiTerakhir) {
-                alert('Belum ada transaksi untuk dicetak.');
+                notif('Belum ada transaksi untuk dicetak.');
                 return;
             }
             window.print();
@@ -673,7 +677,7 @@
                 if (item.qty < 1) keranjang = keranjang.filter(k => k.key !== key);
             } else {
                 if (item.qty + 1 > item.stok) {
-                    alert(`Stok tersisa ${item.stok}.`);
+                    notif(`Stok tersisa ${item.stok}.`);
                     return;
                 }
                 item.qty++;

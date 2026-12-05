@@ -13,9 +13,15 @@ class DashboardController extends Controller
 {
     public function page(Request $request)
     {
-        $customer = $request->user()?->role === 'customer'
-            ? $request->user()
-            : User::where('role', 'customer')->orderBy('id')->first();
+        $user = $request->user();
+
+        // Owner/kasir yang sudah login tetap diarahkan ke dashboard masing-masing.
+        if ($user && $user->role !== 'customer') {
+            return redirect()->route('home');
+        }
+
+        // Tamu (belum login) -> null: tanpa nama, keranjang, dan alamat.
+        $customer = $user;
 
         $products = Product::with(['sizes', 'variants'])
             ->where('is_active', true)

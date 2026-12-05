@@ -17,6 +17,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F5] font-['Poppins'] text-stone-800">
+    @include('components.notifikasi')
 
 <div class="flex min-h-screen">
 
@@ -340,7 +341,7 @@
 
             window.location.href = '{{ $back }}';
         } catch (err) {
-            alert(err.message);
+            notif(err.message, 'gagal');
         } finally {
             if (button) button.disabled = false;
         }

@@ -21,6 +21,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
     <main class="mx-auto max-w-md px-4 pb-32 pt-4 min-[380px]:px-5 sm:max-w-xl md:max-w-3xl md:px-8 lg:max-w-6xl">
 
         <!-- APP BAR -->
@@ -241,8 +242,8 @@
         }
 
         hapusSemua.addEventListener('click', async () => {
-            if (!confirm('Hapus semua item dari keranjang?')) return;
-
+            if (!(await konfirmasi('Semua item di keranjang akan dihapus.', { judul: 'Kosongkan Keranjang?', tombolYa: 'Ya, Kosongkan', bahaya: true }))) return;
+            
             hapusSemua.disabled = true;
             try {
                 const hasil = await api('/keranjang');

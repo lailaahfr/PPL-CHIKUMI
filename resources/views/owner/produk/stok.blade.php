@@ -17,6 +17,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
 
     @php
         $typeLabel = ['filling' => 'Filling', 'dipping_sauce' => 'Dip Sauce', 'seasoning' => 'Seasoning'];
@@ -237,7 +238,7 @@
                                                     data-size-id="{{ $row['size_id'] }}" data-default="{{ $row['add'] }}"
                                                     class="stock-input h-8 w-16 rounded-lg border-[1.5px] {{ $row['add'] > 0 ? 'border-[#FF8000] font-semibold text-[#1E1B18]' : 'border-[#EDE6DF] text-[#A39B93]' }} bg-white text-center text-[13px] outline-none focus:border-[#FF8000]">
                                             @else
-                                                <span class="text-xs text-[#A39B93]">tidak dilacak</span>
+                                                <a href="{{ route('owner.produk') }}" class="text-xs font-medium text-[#FF8000] hover:underline">Atur Tersedia</a>
                                             @endif
                                         </td>
                                         <td class="px-5 py-2.5">
@@ -296,7 +297,7 @@
                                                     data-size-id="{{ $row['size_id'] }}" data-default="{{ $row['add'] }}"
                                                     class="stock-input h-8 w-16 rounded-lg border-[1.5px] {{ $row['add'] > 0 ? 'border-[#FF8000] font-semibold text-[#1E1B18]' : 'border-[#EDE6DF] text-[#A39B93]' }} bg-white text-center text-[13px] outline-none focus:border-[#FF8000]">
                                             @else
-                                                <span class="text-xs text-[#A39B93]">tidak dilacak</span>
+                                                <a href="{{ route('owner.produk') }}" class="text-xs font-medium text-[#FF8000] hover:underline">Atur Tersedia</a>
                                             @endif
                                         </td>
                                         <td class="px-5 py-2.5">
@@ -383,7 +384,7 @@
 
         document.getElementById('saveStock').addEventListener('click', async () => {
             const pending = stockInputs().filter(input => Number(input.value) > 0);
-            if (!pending.length) return alert('Isi jumlah stok yang ingin ditambahkan.');
+            if (!pending.length) return notif('Isi jumlah stok yang ingin ditambahkan.');
 
             const button = document.getElementById('saveStock');
             button.disabled = true;
@@ -405,7 +406,7 @@
                 }
                 window.location.reload();
             } catch (err) {
-                alert(err.message);
+                notif(err.message, 'gagal');
             } finally {
                 button.disabled = false;
             }

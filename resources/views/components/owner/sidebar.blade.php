@@ -4,11 +4,10 @@
 
 <!-- SIDEBAR -->
 <aside id="sidebar"
-    class="fixed inset-y-0 left-0 z-50 flex w-[248px] shrink-0 -translate-x-full flex-col border-r border-[#EDE6DF] bg-white px-5 pb-8 pt-8 transition-transform duration-300 lg:static lg:translate-x-0">
+    class="fixed inset-y-0 left-0 z-50 flex w-[248px] shrink-0 -translate-x-full flex-col border-r border-[#EDE6DF] bg-white px-5 pb-8 pt-8 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:overflow-y-auto">
 
     <div>
-        <h1 class="text-[32px] font-extrabold italic leading-tight text-[#FF8000]">Chikumi</h1>
-        <p class="text-[10px] font-semibold tracking-wide text-[#1E1B18]">JAPANESE SNACK</p>
+        <img src="{{ asset('images/logo-orange.png') }}" alt="Ilustrasi Chikumi" class="h [200px] w-[220px]">
     </div>
 
     <nav class="mt-10 flex-1 space-y-1.5">

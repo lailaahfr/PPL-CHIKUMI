@@ -36,10 +36,6 @@
                     <input type="radio" name="payment_method" value="non_cash" id="bayar-qris" class="sr-only">
                     QRIS
                 </label>
-                <label class="cursor-pointer rounded-full border border-[#EDE6DF] bg-white px-5 py-2.5 text-sm transition has-checked:border-[#FF8000] has-checked:bg-[#FF8000] has-checked:text-white has-focus-visible:border-[#FF8000]">
-                    <input type="radio" name="payment_method" value="non_cash" id="bayar-transfer" class="sr-only">
-                    Transfer
-                </label>
             </div>
         </section>
 
@@ -47,7 +43,7 @@
         <section class="flex min-h-[calc(100vh-76px-56px)] flex-col rounded-3xl border border-[#EDE6DF] bg-white p-7">
 
             <!-- ===== TUNAI (K3) ===== -->
-            <div class="flex flex-1 flex-col group-has-[#bayar-qris:checked]:hidden group-has-[#bayar-transfer:checked]:hidden">
+            <div class="flex flex-1 flex-col group-has-[#bayar-qris:checked]:hidden">
                 <h2 class="text-[22px] font-bold">Pembayaran Tunai</h2>
 
                 <label for="uangDiterima" class="mt-4 block text-sm font-medium">Uang Diterima</label>
@@ -127,16 +123,15 @@
                         <span class="text-lg font-bold">QRIS</span>
                         <span class="ml-1 text-[11px] font-semibold">CHIKUMI BANGKALAN</span>
                     </p>
-                    <!-- Ganti dengan gambar QRIS asli milik owner, misal /images/qris-chikumi.png -->
-                    <div class="mx-auto mt-3 grid h-[180px] w-[180px] place-items-center rounded-xl bg-[#F7F3EF] text-[#1E1B18]">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2"
-                            stroke="currentColor" class="h-28 w-28">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
-                        </svg>
-                    </div>
+                    
+                    @if (file_exists(public_path('images/qris-chikumi.png')))
+                        <img src="{{ asset('images/qris-chikumi.png') }}" alt="QRIS Chikumi Bangkalan"
+                            class="mx-auto mt-3 h-[220px] w-[220px] rounded-xl object-contain">
+                    @else
+                        <div class="mx-auto mt-3 grid h-[180px] w-[180px] place-items-center rounded-xl bg-[#F7F3EF] p-4 text-center text-xs text-[#A39B93]">
+                            Gambar QRIS belum ada.<br>Simpan di public/images/qris-chikumi.png
+                        </div>
+                    @endif
                     <p class="mt-3 text-center text-[11px] text-[#A39B93]">NMID: ID10xxxxxxxx · QR sama untuk semua transaksi</p>
                 </div>
 
@@ -149,7 +144,7 @@
                     <p class="text-sm font-semibold">Cek sebelum konfirmasi</p>
                     <div class="mt-2.5 space-y-2 text-sm">
                         <label class="flex cursor-pointer items-center gap-2.5">
-                            <input type="checkbox" class="h-4 w-4 accent-[#FF8000]"> Notifikasi dana masuk di aplikasi merchant
+                            <input type="checkbox" data-cek-qris class="h-4 w-4 accent-[#FF8000]"> Notifikasi dana masuk di aplikasi merchant
                         </label>
                         <label class="flex cursor-pointer items-center gap-2.5">
                             <input type="checkbox" class="h-4 w-4 accent-[#FF8000]"> Nominal sesuai <span data-total-text>Rp 0</span>
@@ -161,46 +156,6 @@
                 </div>
 
                 <div class="mt-auto flex w-full gap-3 pt-6">
-                    <button type="button" onclick="tutupPembayaran()"
-                        class="grid w-[102px] place-items-center rounded-xl border border-[#EDE6DF] bg-white py-4 text-base font-semibold transition hover:border-[#A39B93]">
-                        Batal
-                    </button>
-                    <button type="button" onclick="prosesPembayaran()"
-                        class="grid flex-1 place-items-center rounded-xl bg-[#FF8000] py-4 text-base font-semibold text-white transition hover:bg-[#D96C00]">
-                        Konfirmasi Pembayaran Diterima
-                    </button>
-                </div>
-            </div>
-
-            <!-- ===== TRANSFER (tidak ada di Figma, mengikuti gaya QRIS) ===== -->
-            <div class="hidden flex-1 flex-col group-has-[#bayar-transfer:checked]:flex">
-                <h2 class="text-[22px] font-bold">Pembayaran Transfer</h2>
-
-                <div class="mt-4 rounded-2xl border border-[#EDE6DF] p-5">
-                    <p class="text-xs text-[#6B645D]">Transfer ke rekening</p>
-                    <!-- Ganti dengan rekening owner -->
-                    <p class="mt-1 text-lg font-semibold">Bank — · No. rekening —</p>
-                    <p class="text-sm text-[#6B645D]">a.n. Chikumi Bangkalan</p>
-                </div>
-
-                <div class="mt-4 rounded-2xl bg-[#FFF3E6] p-5 text-center">
-                    <p class="text-xs text-[#6B645D]">Nominal transfer</p>
-                    <p id="transferTotal" class="mt-1 text-[32px] font-bold leading-tight text-[#D96C00]">Rp 0</p>
-                </div>
-
-                <div class="mt-4 rounded-2xl bg-[#F7F3EF] p-4">
-                    <p class="text-sm font-semibold">Cek sebelum konfirmasi</p>
-                    <div class="mt-2.5 space-y-2 text-sm">
-                        <label class="flex cursor-pointer items-center gap-2.5">
-                            <input type="checkbox" class="h-4 w-4 accent-[#FF8000]"> Dana masuk di mutasi rekening
-                        </label>
-                        <label class="flex cursor-pointer items-center gap-2.5">
-                            <input type="checkbox" class="h-4 w-4 accent-[#FF8000]"> Nominal sesuai <span data-total-text>Rp 0</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="mt-auto flex gap-3 pt-6">
                     <button type="button" onclick="tutupPembayaran()"
                         class="grid w-[102px] place-items-center rounded-xl border border-[#EDE6DF] bg-white py-4 text-base font-semibold transition hover:border-[#A39B93]">
                         Batal
@@ -247,7 +202,7 @@
             <p class="mt-3.5 text-sm font-semibold">Metode Pembayaran</p>
             <div class="mt-3 flex flex-wrap gap-2">
                 <span data-metode-chip="cash" class="rounded-full border border-[#EDE6DF] bg-white px-5 py-2.5 text-sm">Tunai</span>
-                <span data-metode-chip="non_cash" class="rounded-full border border-[#EDE6DF] bg-white px-5 py-2.5 text-sm">Non-tunai</span>
+                <span data-metode-chip="non_cash" class="rounded-full border border-[#EDE6DF] bg-white px-5 py-2.5 text-sm">QRIS</span>
             </div>
         </section>
 

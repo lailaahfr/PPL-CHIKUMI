@@ -13,6 +13,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
 
     @php
         $pageBase = auth()->check() ? '/customer' : '/frontend/customer';
@@ -245,12 +246,43 @@
                 placeholder.classList.add('hidden');
                 el('qrisInfo').textContent = 'QR dari Duitku — scan untuk membayar';
             };
-            img.onerror = () => {
+                        // Cadangan: bila gambar dari server gagal, gambar QR langsung di browser dari qr_string.
+            img.onerror = () => gambarQrDiBrowser(data.qr_string);
+            img.src = data.qr_url;
+        }
+
+        function muatSkrip(src) {
+            return new Promise((berhasil, gagal) => {
+                if (window.QRCode) return berhasil();
+                const skrip = document.createElement('script');
+                skrip.src = src;
+                skrip.onload = berhasil;
+                skrip.onerror = gagal;
+                document.head.appendChild(skrip);
+            });
+        }
+
+        async function gambarQrDiBrowser(isi) {
+            const img = el('qrisImg');
+            const gagal = () => {
                 img.classList.add('hidden');
-                placeholder.classList.remove('hidden');
+                el('qrisPlaceholder').classList.remove('hidden');
                 el('qrisInfo').textContent = 'QR gagal dimuat. Klik "Perbarui status dari Duitku".';
             };
-            img.src = data.qr_url;
+
+            img.onerror = null;
+            if (!isi) return gagal();
+
+            try {
+                await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
+                const wadah = document.createElement('div');
+                new QRCode(wadah, { text: isi, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.M });
+                const kanvas = wadah.querySelector('canvas');
+                if (!kanvas) return gagal();
+                img.src = kanvas.toDataURL('image/png');
+            } catch {
+                gagal();
+            }
         }
 
         function renderVa(data) {
@@ -314,7 +346,7 @@
 
         el('btnSalinVa').addEventListener('click', () => {
             const nomor = el('vaNomor').dataset.nomor || '';
-            if (!nomor) return alert('Nomor Virtual Account belum tersedia.');
+            if (!nomor) return notif('Nomor Virtual Account belum tersedia.');
             salin(nomor, el('btnSalinVa'));
         });
         el('btnCekStatus').addEventListener('click', async () => {
@@ -324,7 +356,7 @@
             try {
                 render(await api(`/pesanan/${PESANAN_ID}/status-pembayaran`));
             } catch (error) {
-                alert(error.message);
+                notif(error.message, 'gagal');
             } finally {
                 tombol.disabled = false;
                 tombol.textContent = 'Perbarui status dari Duitku';
@@ -333,24 +365,28 @@
 
         el('btnSimpanQr').addEventListener('click', () => {
             const src = el('qrisImg').getAttribute('src');
-            if (!src) return alert('QR belum tersedia.');
+            if (!src) return notif('QR belum tersedia.');
             const link = document.createElement('a');
             link.href = src;
-            link.download = 'qris-' + el('nomorPesanan').textContent.replace('#', '') + '.png';
+            const ekstensi = src.startsWith('data:image/png') ? '.png' : '.svg';
+            link.download = 'qris-' + el('nomorPesanan').textContent.replace('#', '') + ekstensi;
             link.click();
         });
 
         el('btnBukaEwallet').addEventListener('click', () => {
             const src = el('qrisImg').getAttribute('src');
-            if (!src) return alert('QR belum tersedia.');
-            window.open(src, '_blank');
+            if (!src) return notif('QR belum tersedia.');
+                        if (!src.startsWith('data:')) return window.open(src, '_blank');
+            // Browser memblokir membuka data: URL langsung, jadi tampilkan lewat halaman kosong.
+            const jendela = window.open('', '_blank');
+            if (jendela) jendela.document.write(`<title>QRIS Chikumi</title><img src="${src}" style="max-width:100%">`);
         });
 
         if (!PESANAN_ID) {
-            alert('Pilih pesanan yang ingin dibayar dari halaman Pesanan.');
+            notif('Pilih pesanan yang ingin dibayar dari halaman Pesanan.');
             location.href = PAGE_BASE + '/dashboard';
         } else {
-            muat().catch(error => alert(error.message));
+            muat().catch(error => notif(error.message, 'gagal'));
 
             setInterval(async () => {
                 try {

@@ -143,7 +143,7 @@ class LedgerController extends Controller
                         'kategori_label' => self::KATEGORI_MASUK['penjualan_kasir'],
                         'keterangan' => '#'.$t->transaction_number.' · '.((int) $t->jumlah_item).' item',
                         'metode' => $t->payment_method,
-                        'metode_label' => $t->payment_method === 'cash' ? 'Tunai' : 'Non-tunai',
+                        'metode_label' => $t->payment_method === 'cash' ? 'Tunai' : 'QRIS',
                         'nominal' => (float) $t->total_amount,
                         'waktu' => $t->created_at->format('Y-m-d H:i'),
                         'waktu_iso' => $t->created_at->toIso8601String(),

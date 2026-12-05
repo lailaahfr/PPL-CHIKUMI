@@ -16,6 +16,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
 
     <div class="flex min-h-screen">
 
@@ -273,9 +274,9 @@
                 location.hash = '';
                 HALAMAN = 1;
                 muatTransaksi();
-                alert(hasil.message || 'Pengeluaran berhasil dicatat.');
+                notif(hasil.message || 'Pengeluaran berhasil dicatat.', 'sukses');
             } catch (error) {
-                alert(error.message);
+                notif(error.message, 'gagal');
             } finally {
                 tombol.disabled = false;
             }

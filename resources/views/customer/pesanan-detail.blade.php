@@ -19,6 +19,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
 
     <!-- Detail pesanan: data dari GET /customer/api/pesanan/{id} -->
     <main class="mx-auto flex max-w-md flex-col gap-4 px-5 pb-8 pt-4 sm:max-w-xl md:max-w-3xl md:px-8">
@@ -235,12 +236,12 @@
         }
 
         if (!PESANAN_ID) {
-            alert('Pilih pesanan yang ingin dilihat dari halaman Pesanan.');
+            notif('Pilih pesanan yang ingin dilihat dari halaman Pesanan.');
             location.href = PAGE_BASE + '/pesanan';
         } else {
             api(`/pesanan/${PESANAN_ID}`)
                 .then(render)
-                .catch(error => alert(error.message));
+                .catch(error => notif(error.message, 'gagal'));
         }
     </script>
 </body>

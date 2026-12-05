@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Route;
 // LANDING SETELAH LOGIN / REGISTER (dipisah per hak akses role)
 Route::get('/', function () {
     if (! Auth::check()) {
-        return redirect()->route('login');
+        return redirect()->route('customer.dashboard');
     }
 
     return match (Auth::user()->role) {
@@ -60,6 +60,10 @@ Route::middleware('guest')->group(function () {
 // KELUAR
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
 
+// BERANDA PELANGGAN (bisa dilihat tanpa login)
+Route::get('/customer/dashboard', [DashboardController::class, 'page'])
+    ->name('customer.dashboard');
+
 // AREA DENGAN HAK AKSES (placeholder berisi tombol logout sementara)
 Route::middleware('auth')->group(function () {
     Route::get('/owner/dashboard', [OwnerDashboardController::class, 'page'])
@@ -81,9 +85,6 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('pesanan')->middleware('role:owner,cashier')->name('kasir.pesanan-online.siap');
     Route::patch('/kasir/api/pesanan-online/{pesanan}/selesai', [KasirOnlineOrderController::class, 'complete'])
         ->whereNumber('pesanan')->middleware('role:owner,cashier')->name('kasir.pesanan-online.selesai');
-
-    Route::get('/customer/dashboard', [DashboardController::class, 'page'])
-        ->middleware('role:customer')->name('customer.dashboard');
     Route::get('/customer/api/katalog', [CatalogController::class, 'index'])->name('customer.katalog');
 
     Route::get('/customer/produk', function (Request $request) {

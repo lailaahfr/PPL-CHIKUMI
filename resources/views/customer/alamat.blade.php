@@ -20,6 +20,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+     @include('components.notifikasi')
 
     <form class="group pb-32">
 
@@ -333,7 +334,7 @@
                 detail: nilai('detail').trim(),
             };
             if (!body.recipient_name || !body.phone || !body.city || !body.detail) {
-                return alert('Lengkapi nama penerima, nomor WhatsApp, area, dan alamat lengkap.');
+                return notif('Lengkapi nama penerima, nomor WhatsApp, area, dan alamat lengkap.');
             }
             const tombol = document.getElementById('simpanAlamat');
             tombol.disabled = true;
@@ -347,18 +348,18 @@
                     ? PAGE_BASE + '/checkout'
                     : PAGE_BASE + '/dashboard';
             } catch (error) {
-                alert(error.message);
+                notif(error.message, 'gagal');
                 tombol.disabled = false;
             }
         });
 
         document.getElementById('hapusAlamat').addEventListener('click', async () => {
-            if (!alamatId || !confirm('Hapus alamat ini?')) return;
+            if (!alamatId || !(await konfirmasi('Alamat ini akan dihapus dari akunmu.', { judul: 'Hapus Alamat?', tombolYa: 'Ya, Hapus', bahaya: true }))) return;           
             try {
                 await api(`/alamat/${alamatId}`, { method: 'DELETE' });
                 location.href = PAGE_BASE + '/dashboard';
             } catch (error) {
-                alert(error.message);
+                notif(error.message, 'gagal');
             }
         });
 
@@ -374,7 +375,7 @@
                 }
                 muatOngkir();
             } catch (error) {
-                alert(error.message);
+                notif(error.message, 'gagal');
             }
         })();
     </script>

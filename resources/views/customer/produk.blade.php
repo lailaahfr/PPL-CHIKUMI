@@ -39,6 +39,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
     <form id="formProduk" class="group">
 
         <main class="mx-auto max-w-md px-4 pb-32 pt-4 min-[380px]:px-5 sm:max-w-xl md:max-w-3xl md:px-8 lg:max-w-6xl">
@@ -232,6 +233,12 @@
                 ].filter(Boolean).join(' · ');
             }
 
+                        // Harga ikut berubah saat ukuran, varian, atau jumlah diganti.
+            document.querySelectorAll('input[name="ukuran"], [data-variant-id], #jumlah').forEach(input => {
+                input.addEventListener('input', perbaruiHarga);
+                input.addEventListener('change', perbaruiHarga);
+            });
+
             document.querySelectorAll('input[name="dipping_sauce"], input[name="seasoning[]"]').forEach(input => {
                 input.addEventListener('change', () => {
                     if (!input.checked) return;
@@ -246,18 +253,18 @@
 
                 const ukuran = sizeTerpilih();
                 if (!ukuran) {
-                    alert('Pilih ukuran dulu.');
+                    notif('Pilih ukuran dulu.');
                     return;
                 }
 
                 const filling = document.querySelector('input[name="filling"]');
                 if (filling && !document.querySelector('input[name="filling"]:checked')) {
-                    alert('Creamy filling wajib dipilih satu.');
+                    notif('Creamy filling wajib dipilih satu.');
                     return;
                 }
                 if (document.querySelector('input[name="dipping_sauce"]:checked')
                     && document.querySelector('input[name="seasoning[]"]:checked')) {
-                    alert('Pilih dipping sauce atau seasoning, tidak boleh keduanya.');
+                    notif('Pilih dipping sauce atau seasoning, tidak boleh keduanya.');
                     return;
                 }
 
@@ -286,11 +293,11 @@
                     const hasil = await response.json().catch(() => ({}));
                     if (!response.ok) {
                         throw new Error(hasil.message || 'Gagal menambah ke keranjang.');
+                        notif('Berhasil ditambahkan ke keranjang.', 'sukses', 2000);
                     }
 
-                    // alert(hasil.message || 'Berhasil menambah ke keranjang.');
                 } catch (error) {
-                    alert(error.message);
+                    notif(error.message, 'gagal');
                 } finally {
                     tombol.disabled = false;
                 }

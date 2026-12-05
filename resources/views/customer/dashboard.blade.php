@@ -11,7 +11,7 @@
     ];
 
     $rupiah = fn ($angka) => 'Rp ' . number_format((float) $angka, 0, ',', '.');
-    $produkRoute = auth()->check() ? 'customer.produk' : 'frontend.customer.produk';
+    $produkRoute = 'customer.produk';
 @endphp
 
 <!DOCTYPE html>
@@ -74,28 +74,35 @@
                 </a>
 
                 <!-- PROFIL + MENU KELUAR -->
-                <div class="relative">
-                    <button type="button" id="btnProfil" aria-label="Akun" aria-expanded="false"
-                        class="grid h-10 w-10 place-items-center rounded-full bg-[#FF8000] text-base font-bold text-white">
-                        {{ strtoupper(mb_substr($namaUser, 0, 1)) }}
-                    </button>
+                @auth
+                    <div class="relative">
+                        <button type="button" id="btnProfil" aria-label="Akun" aria-expanded="false"
+                            class="grid h-10 w-10 place-items-center rounded-full bg-[#FF8000] text-base font-bold text-white">
+                            {{ strtoupper(mb_substr($namaUser, 0, 1)) }}
+                        </button>
 
-                    <div id="menuProfil"
-                        class="absolute right-0 top-12 z-50 hidden w-52 rounded-2xl border border-[#EDE6DF] bg-white p-2 shadow-lg">
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit"
-                                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#E03131] transition hover:bg-[#FDECEC]">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6"
-                                    stroke="currentColor" class="h-5 w-5">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-                                </svg>
-                                Keluar
-                            </button>
-                        </form>
+                        <div id="menuProfil"
+                            class="absolute right-0 top-12 z-50 hidden w-52 rounded-2xl border border-[#EDE6DF] bg-white p-2 shadow-lg">
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit"
+                                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#E03131] transition hover:bg-[#FDECEC]">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6"
+                                        stroke="currentColor" class="h-5 w-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+                                    </svg>
+                                    Keluar
+                                </button>
+                            </form>
+                        </div>
                     </div>
-                </div>
+                @else
+                    <a href="{{ route('login') }}"
+                        class="rounded-xl bg-[#FF8000] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#D96C00]">
+                        Masuk
+                    </a>
+                @endauth
             </div>
         </header>
 
@@ -250,14 +257,17 @@
                         @if ($alamat)
                             <p class="text-sm font-semibold">Antar ke · {{ $alamat['label'] }}</p>
                             <p class="truncate text-xs text-[#6B645D]">{{ $alamat['detail'] }}</p>
-                        @else
+                        @elseauth
                             <p class="text-sm font-semibold">Belum ada alamat</p>
                             <p class="text-xs text-[#6B645D]">Tambahkan alamat pengiriman saat checkout.</p>
+                        @else
+                            <p class="text-sm font-semibold">Belum masuk</p>
+                            <p class="text-xs text-[#6B645D]">Masuk untuk menyimpan alamat pengiriman.</p>
                         @endif
                     </div>
 
                     <a href="{{ Route::has('customer.alamat') ? route('customer.alamat') : '#' }}"
-                        class="text-sm font-semibold text-[#FF8000]">{{ $alamat ? 'Ganti' : 'Tambah' }}</a>
+                        class="text-sm font-semibold text-[#FF8000]">{{ $alamat ? 'Ganti' : (auth()->check() ? 'Tambah' : 'Masuk') }}</a>
                 </section>
 
                 <!-- PILIHAN RASA HARI INI -->

@@ -1,6 +1,7 @@
 <header class="flex items-center justify-between border-b border-orange-100 bg-white px-4 py-3 lg:hidden">
 
-    <h1 class="text-xl font-extrabold italic text-[#FF8000]">Chikumi</h1>
+    <img src="{{ asset('images/logo-orange.png') }}" alt="Ilustrasi Chikumi" class="h-[50px] w-[100px]">
+    <!-- <h1 class="text-xl font-extrabold italic text-[#FF8000]">Chikumi</h1> -->
 
     <button id="menuButton" type="button"
         class="flex items-center gap-2 rounded-lg border border-orange-100 px-3 py-2 text-sm font-medium text-stone-600">

@@ -21,6 +21,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
 
     <!--
         P6 · CHECKOUT (Figma CHIKUMI) — WBS 1.3.11.2
@@ -307,8 +308,8 @@
         btnBayar.addEventListener('click', async () => {
             const kode = kodeMetode();
             const opsi = opsiMetode(kode);
-            if (!(keranjang.item || []).length) return alert('Keranjang masih kosong.');
-            if (opsi.butuh_alamat && !alamat) return alert('Simpan alamat pengiriman dulu.');
+            if (!(keranjang.item || []).length) return notif('Keranjang masih kosong.');
+            if (opsi.butuh_alamat && !alamat) return notif('Simpan alamat pengiriman dulu.');
 
             const pembayaran = document.querySelector('input[name="payment_method"]:checked')?.value || 'qris';
 
@@ -323,10 +324,9 @@
                     }),
                 });
 
-                // alert(`Pesanan ${hasil.data.nomor} berhasil dibuat. Total ${rupiah(hasil.data.total)}.`);
                 location.href = PAGE_BASE + '/pembayaran?pesanan=' + hasil.data.id;
             } catch (error) {
-                alert(error.message);
+                notif(error.message, 'gagal');
                 btnBayar.disabled = false;
             }
         });
@@ -355,7 +355,7 @@
                 renderAlamat();
                 renderRingkasan();
             } catch (error) {
-                alert(error.message);
+                notif(error.message, 'gagal');
             }
         })();
     </script>

@@ -16,6 +16,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F5] font-['Poppins'] text-stone-800">
+    @include('components.notifikasi')
 
     <div class="flex min-h-screen">
 
@@ -637,7 +638,7 @@
 
                 window.location.reload();
             } catch (err) {
-                alert(err.message);
+                notif(err.message, 'gagal');
                 if (btn) btn.disabled = false;
             }
         });
@@ -649,24 +650,24 @@
                 window.location.reload();
             } catch (err) {
                 input.checked = !input.checked;
-                alert(err.message);
+                notif(err.message, 'gagal');
             }
         }
 
         async function removeProduct(id) {
-            if (!confirm('Hapus produk ini beserta semua ukuran & variannya?')) return;
+            if (!(await konfirmasi('Produk beserta semua ukuran & variannya akan dihapus.', { judul: 'Hapus Produk?', tombolYa: 'Ya, Hapus', bahaya: true }))) return;
             try {
                 await api('DELETE', `/owner/api/produk/${id}`);
                 window.location.reload();
-            } catch (err) { alert(err.message); }
+            } catch (err) { notif(err.message, 'gagal'); }
         }
 
         async function removeVariant(id) {
-            if (!confirm('Hapus varian ini?')) return;
+            if (!(await konfirmasi('Varian ini akan dihapus dari produk.', { judul: 'Hapus Varian?', tombolYa: 'Ya, Hapus', bahaya: true }))) return;
             try {
                 await api('DELETE', `/owner/api/varian/${id}`);
                 window.location.reload();
-            } catch (err) { alert(err.message); }
+            } catch (err) { notif(err.message, 'gagal'); }
         }
 
         // ========== SIDEBAR DI HP ==========

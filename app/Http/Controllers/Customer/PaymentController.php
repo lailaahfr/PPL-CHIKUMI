@@ -119,9 +119,13 @@ class PaymentController extends Controller
     {
         $this->owns($request, $pesanan);
 
-        $data = Duitku::cached($pesanan->order_number);
-        $svg = QrCode::svg($data['qr_string'] ?? null);
-        abort_if($svg === null, 404, 'QR belum tersedia untuk pesanan ini.');
+        $isi = Duitku::cached($pesanan->order_number)['qr_string'] ?? null;
+
+        // Bedakan dua penyebab agar mudah dilacak: data QR belum ada vs gambar gagal dibuat.
+        abort_if(! $isi, 404, 'QR belum tersedia untuk pesanan ini. Muat ulang halaman pembayaran.');
+
+        $svg = QrCode::svg($isi);
+        abort_if($svg === null, 500, 'Gambar QR gagal dibuat di server. Cek storage/logs/laravel.log.');
 
         return response($svg, 200, [
             'Content-Type' => 'image/svg+xml',

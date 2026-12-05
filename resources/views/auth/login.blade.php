@@ -27,7 +27,7 @@
             <div class="absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-[#E87500] opacity-80"></div>
             <div class="absolute bottom-20 right-10 h-20 w-20 rounded-full bg-white opacity-10"></div>
             <img src="{{ asset('images/chikumi-1.png') }}" alt="Ilustrasi Chikumi"
-                class="absolute right-0 top-0 z-0 h [150px] w-[164px] object-contain object-top">
+                class="absolute right-0 top-0 z-0 h-[150px] w-[164px] object-contain object-top">
 
             <div class="relative z-10">
                 <img src="{{ asset('images/logo-putih.png') }}" alt="Ilustrasi Chikumi" class="h [200px] w-[380px]">

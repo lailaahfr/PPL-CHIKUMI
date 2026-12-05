@@ -196,14 +196,6 @@
                     </div>
                 </section>
 
-                <p class="py-2 text-center text-xs text-stone-400">
-                    Chikumi Owner Dashboard
-                </p>
-
-                <p class="text-center text-xs text-stone-400">
-                    *Laba bersih pada contoh ini dihitung dari omzet dikurangi pengeluaran.
-                </p>
-
             </div>
         </main>
     </div>

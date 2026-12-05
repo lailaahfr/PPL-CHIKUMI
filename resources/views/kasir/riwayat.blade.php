@@ -23,6 +23,7 @@
 </head>
 
 <body class="min-h-screen bg-[#FFF9F2] font-['Poppins'] text-[#1E1B18]">
+    @include('components.notifikasi')
 
     <!-- TOPBAR KASIR -->
     <header class="sticky top-0 z-30 flex h-[76px] items-center gap-6 border-b border-[#EDE6DF] bg-white px-7">
@@ -363,7 +364,7 @@
 
         el('btnCetakUlang').addEventListener('click', () => {
             if (!dipilih) {
-                alert('Pilih transaksi dulu.');
+                notif('Pilih transaksi dulu.');
                 return;
             }
             isiStruk(dipilih);
